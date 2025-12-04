@@ -454,3 +454,54 @@ export const sendChatMessage = async (
 export const generateScriptContent = async (prompt: string, contextText?: string): Promise<string> => {
     return sendChatMessage([], prompt, contextText);
 };
+
+// 6. Remix Script - Generate multiple variations of a script broken into beats
+export const remixScript = async (fullScript: string): Promise<{ beats: Array<{ originalText: string; options: string[] }> }> => {
+  return runWithRetry(async () => {
+    const ai = getAiClient();
+    const prompt = `
+      Analyze the following script and break it down into logical "beats" or segments (3-8 seconds each).
+      For each beat, generate 3-4 variations/remixes of the text:
+      1. The original text (keep as-is)
+      2. A more concise version
+      3. A more engaging/dramatic version
+      4. A different tone/style version (optional, if the beat allows)
+      
+      Return JSON with an array of beats, each containing:
+      - originalText: the original text segment
+      - options: array of 3-4 text variations (first one should be the original)
+      
+      SCRIPT:
+      ${fullScript}
+    `;
+
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: prompt,
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            beats: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  originalText: { type: Type.STRING },
+                  options: {
+                    type: Type.ARRAY,
+                    items: { type: Type.STRING }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    });
+
+    const json = JSON.parse(response.text || "{}");
+    return json;
+  });
+};
