@@ -92,6 +92,20 @@ export interface ChatSession {
   lastUpdated: number;
 }
 
+export interface ScriptOption {
+  id: string;
+  text: string;
+  isOriginal: boolean;
+  isSelected: boolean;
+}
+
+export interface RemixBeat {
+  id: string;
+  originalText: string;
+  options: ScriptOption[];
+  selectedOptionId?: string;
+}
+
 export interface ProjectState {
   textContent: string; // Deprecated
   scriptBlocks: ScriptBlock[];
@@ -106,6 +120,9 @@ export interface ProjectState {
   videoComments: VideoComment[];
   chatSessions: ChatSession[];
   currentChatSessionId: string | null;
+  // New workflow state
+  remixBeats: RemixBeat[];
+  selectedScriptTexts: string[]; // Selected script texts from Remix tab
 }
 
 export interface UserSelection {
